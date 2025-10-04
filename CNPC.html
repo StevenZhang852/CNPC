@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CNPC首页</title>
+    <!-- 引入Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入Font Awesome图标 -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 配置Tailwind自定义颜色和字体 - 改为藏青色与暗红色主题 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0f3460',      // 主色调：藏青色
+                        secondary: '#9b2226',    // 辅助色：暗红色
+                        dark: '#16213e',         // 深色文本（更深的藏青）
+                        light: '#f8fafc'         // 浅色背景
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <!-- 自定义工具类 -->
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .transition-custom {
+                transition: all 0.3s ease-in-out;
+            }
+        }
+    </style>
+</head>
+
+<body class="font-sans text-dark bg-gray-50">
+    <!-- 导航栏 -->
+    <header id="navbar" class="fixed w-full bg-white/95 shadow-md z-50 transition-custom">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <!-- 组织Logo和名称 -->
+            <div class="flex items-center space-x-2">
+                <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                    <span class="text-white font-bold text-xl">C</span>
+                </div>
+                <h1 class="text-xl font-bold text-primary" data-i18n="org_name">CNPC</h1>
+            </div>
+            
+            <!-- 语言切换按钮 -->
+            <div class="hidden md:block mr-4">
+                <button id="langToggle" class="bg-gray-100 hover:bg-gray-200 text-dark px-3 py-1 rounded-full text-sm transition-custom">
+                    <span class="zh">English</span>
+                    <span class="en hidden">中文</span>
+                </button>
+            </div>
+            
+            <!-- 桌面端导航 -->
+            <nav class="hidden md:flex items-center space-x-8">
+                <a href="#about" class="font-medium hover:text-primary transition-custom" data-i18n="nav.about">关于我们</a>
+                <a href="#activities" class="font-medium hover:text-primary transition-custom" data-i18n="nav.activities">活动展示</a>
+                <a href="#news" class="font-medium hover:text-primary transition-custom" data-i18n="nav.news">最新动态</a>
+                <a href="#contact" class="font-medium hover:text-primary transition-custom" data-i18n="nav.contact">联系我们</a>
+                <a href="#" class="bg-primary text-white px-5 py-2 rounded-full hover:bg-primary/90 transition-custom" data-i18n="nav.join">加入我们</a>
+            </nav>
+            
+            <!-- 移动端菜单按钮 -->
+            <div class="flex items-center md:hidden space-x-4">
+                <button id="addFavorite" class="text-dark text-xl" title="收藏本站">
+                    <i class="fa fa-star-o"></i>
+                </button>
+                <button id="langToggleMobile" class="bg-gray-100 hover:bg-gray-200 text-dark px-2 py-1 rounded-full text-sm transition-custom">
+                    <span class="zh">En</span>
+                    <span class="en hidden">中</span>
+                </button>
+                <button id="menuBtn" class="text-dark text-2xl">
+                    <i class="fa fa-bars"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- 移动端导航菜单 -->
+        <div id="mobileMenu" class="md:hidden hidden bg-white border-t">
+            <div class="container mx-auto px-4 py-3 flex flex-col space-y-4">
+                <a href="#about" class="font-medium py-2 hover:text-primary transition-custom" data-i18n="nav.about">关于我们</a>
+                <a href="#activities" class="font-medium py-2 hover:text-primary transition-custom" data-i18n="nav.activities">活动展示</a>
+                <a href="#news" class="font-medium py-2 hover:text-primary transition-custom" data-i18n="nav.news">最新动态</a>
+                <a href="#contact" class="font-medium py-2 hover:text-primary transition-custom" data-i18n="nav.contact">联系我们</a>
+                <a href="#" class="bg-primary text-white px-5 py-2 rounded-full text-center hover:bg-primary/90 transition-custom" data-i18n="nav.join">加入我们</a>
+                <button id="addFavoriteMobile" class="flex items-center justify-center space-x-2 bg-gray-100 hover:bg-gray-200 py-2 rounded-full transition-custom">
+                    <i class="fa fa-star-o"></i>
+                    <span data-i18n="favorite">收藏本站</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 英雄区域 -->
+    <section class="pt-24 md:pt-0 min-h-screen flex items-center bg-gradient-to-br from-primary/90 to-primary relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10">
+            <div class="absolute top-10 left-10 w-40 h-40 rounded-full bg-white"></div>
+            <div class="absolute bottom-10 right-10 w-60 h-60 rounded-full bg-white"></div>
+            <div class="absolute top-1/2 left-1/3 w-20 h-20 rounded-full bg-white"></div>
+        </div>
+        
+        <div class="container mx-auto px-4 py-20 md:py-0 relative z-10">
+            <div class="max-w-2xl text-white">
+                <h1 class="text-[clamp(2.5rem,5vw,4rem)] font-bold leading-tight text-shadow mb-6">
+                    CNPC<br>
+                    <span class="text-secondary" data-i18n="hero.subtitle">加入arch.mc服务器，访问CNPC大本营。</span>
+                </h1>
+                <p class="text-[clamp(1rem,2vw,1.25rem)] mb-8 text-white/90 max-w-xl" data-i18n="hero.desc">
+                    我们将会组织各类有意义的活动，为玩家提供情绪价值与欢乐。
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <a href="#activities" class="bg-secondary hover:bg-secondary/90 text-white px-8 py-3 rounded-full font-medium transition-custom" data-i18n="hero.activities_btn">
+                        查看活动
+                    </a>
+                    <a href="#about" class="bg-white/10 backdrop-blur-sm hover:bg-white/20 text-white border border-white/30 px-8 py-3 rounded-full font-medium transition-custom" data-i18n="hero.learn_more">
+                        了解更多
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 关于我们 -->
+    <section id="about" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.8rem,3vw,2.5rem)] font-bold mb-4" data-i18n="about.title">关于CNPC</h2>
+                <div class="w-20 h-1 bg-primary mx-auto"></div>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <img src="https://picsum.photos/id/1043/600/400" alt="CNPC活动照片" class="w-full h-auto rounded-xl shadow-lg object-cover">
+                </div>
+                
+                <div>
+                    <h3 class="text-xl font-bold mb-4 text-primary" data-i18n="about.purpose">宗旨</h3>
+                    <p class="mb-4 text-gray-700" data-i18n="about.purpose_desc">
+                        CNPC是archMC上的一个组织。我们通过举办各种活动，为玩家创造欢乐。
+                    </p>
+                    
+                    <h3 class="text-xl font-bold mb-4 text-primary mt-6" data-i18n="about.goal">目标</h3>
+                    <p class="mb-6 text-gray-700" data-i18n="about.goal_desc">
+                        我们希望成为红石音乐领域的引领者，通过持续的努力和创新，推动服务器上红石音乐的发展，为服务器做出积极贡献。
+                    </p>
+                    
+                    <div class="grid grid-cols-2 gap-6 mt-8">
+                        <div class="flex items-start">
+                            <div class="bg-primary/10 p-3 rounded-full mr-4">
+                                <i class="fa fa-users text-primary text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold mb-2" data-i18n="about.community">成员社区</h4>
+                                <p class="text-gray-600 text-sm" data-i18n="about.community_desc">
+                                    汇聚各界精英，构建互助共赢的社区
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="bg-primary/10 p-3 rounded-full mr-4">
+                                <i class="fa fa-handshake-o text-primary text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold mb-2" data-i18n="about.cooperation">合作交流</h4>
+                                <p class="text-gray-600 text-sm" data-i18n="about.cooperation_desc">
+                                    促进多方合作，搭建交流沟通的桥梁
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="bg-primary/10 p-3 rounded-full mr-4">
+                                <i class="fa fa-lightbulb-o text-primary text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold mb-2" data-i18n="about.innovation">创新发展</h4>
+                                <p class="text-gray-600 text-sm" data-i18n="about.innovation_desc">
+                                    鼓励创新思维，推动行业持续发展
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="bg-primary/10 p-3 rounded-full mr-4">
+                                <i class="fa fa-globe text-primary text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold mb-2" data-i18n="about.contribution">服务器贡献</h4>
+                                <p class="text-gray-600 text-sm" data-i18n="about.contribution_desc">
+                                    积极举办活动，营造良好竞争氛围
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 活动展示 -->
+    <section id="activities" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.8rem,3vw,2.5rem)] font-bold mb-4" data-i18n="activities.title">活动展示</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto" data-i18n="activities.desc">
+                    我们定期组织各类线上活动，为成员提供展示的平台。
+                </p>
+                <div class="w-20 h-1 bg-primary mx-auto mt-4"></div>
+            </div>
+            
+            <!-- 活动卡片 -->
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- 活动卡片1 -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-custom transform hover:-translate-y-1">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://picsum.photos/id/26/600/400" alt="活动图片1" class="w-full h-full object-cover transition-custom hover:scale-105">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="bg-primary/10 text-primary text-sm px-3 py-1 rounded-full" data-i18n="activities.offline">线下活动（暂未开放）</span>
+                            <span class="text-gray-500 text-sm">
+                                <i class="fa fa-calendar-o mr-1"></i> <span data-i18n="activities.not_available">无</span>
+                            </span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2" data-i18n="activities.coming_soon">
+                            暂未开放
+                        </h3>
+                        <p class="text-gray-600 mb-4 line-clamp-3">
+                        </p>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 活动卡片2 -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-custom transform hover:-translate-y-1">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://picsum.photos/id/28/600/400" alt="活动图片2" class="w-full h-full object-cover transition-custom hover:scale-105">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="bg-secondary/10 text-secondary text-sm px-3 py-1 rounded-full" data-i18n="activities.online">线上活动</span>
+                            <span class="text-gray-500 text-sm">
+                                <i class="fa fa-calendar-o mr-1"></i> <span data-i18n="activities.permanent">永久</span>
+                            </span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2" data-i18n="activities.lottery">
+                            抽奖机活动
+                        </h3>
+                        <p class="text-gray-600 mb-4 line-clamp-3" data-i18n="activities.lottery_desc">
+                            购买抽奖券，得丰厚礼品🎁   活动地点：CNPC大本营后侧。
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- 活动卡片3 -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-custom transform hover:-translate-y-1">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://picsum.photos/id/42/600/400" alt="活动图片3" class="w-full h-full object-cover transition-custom hover:scale-105">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="bg-secondary/10 text-secondary text-sm px-3 py-1 rounded-full" data-i18n="activities.charity">公益活动</span>
+                            <span class="text-gray-500 text-sm">
+                                <i class="fa fa-calendar-o mr-1"></i> <span data-i18n="activities.permanent">永久</span>
+                            </span>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2" data-i18n="activities.sponsor">
+                            赞助CNPC
+                        </h3>
+                        <p class="text-gray-600 mb-4 line-clamp-3" data-i18n="activities.sponsor_desc">
+                            如果觉得CNPC还不错，请赞助我们🙏
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 查看更多按钮 -->
+            <div class="text-center mt-12">
+                <a href="#" class="inline-block border-2 border-primary text-primary hover:bg-primary hover:text-white px-8 py-3 rounded-full font-medium transition-custom" data-i18n="activities.more">
+                    更多活动敬请期待。
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 最新动态 -->
+    <section id="news" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.8rem,3vw,2.5rem)] font-bold mb-4" data-i18n="news.title">最新动态</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto" data-i18n="news.desc">
+                    了解CNPC的最新消息、公告和活动预告
+                </p>
+                <div class="w-20 h-1 bg-primary mx-auto mt-4"></div>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- 动态1 -->
+                <div class="border border-gray-200 rounded-xl p-6 hover:shadow-lg transition-custom">
+                    <div class="text-primary font-bold mb-2">
+                        <i class="fa fa-bullhorn mr-2"></i> <span data-i18n="news.announcement">组织公告</span>
+                    </div>
+                    <h3 class="text-lg font-bold mb-3" data-i18n="news.recruitment">
+                        2025-2026成员招募正式启动
+                    </h3>
+                    <p class="text-gray-600 mb-4 text-sm" data-i18n="news.recruitment_desc">
+                        我们很高兴地宣布，CNPC2025-2026成员招募工作已正式启动，新成员可享受更多专属权益。
+                    </p>
+                    <div class="text-gray-500 text-sm">
+                        <i class="fa fa-clock-o mr-1"></i> <span data-i18n="news.published">发布于</span> 2025-10-4
+                    </div>
+                </div>
+                
+                <!-- 动态2 -->
+                <div class="border border-gray-200 rounded-xl p-6 hover:shadow-lg transition-custom">
+                    <div class="text-secondary font-bold mb-2">
+                        <i class="fa fa-calendar mr-2"></i> <span data-i18n="news.upcoming">活动预告</span>
+                    </div>
+                    <h3 class="text-lg font-bold mb-3" data-i18n="news.shop_opening">
+                        CNPC_Shop即将开业，开业当天除稀有物品区的物品，其他物品限时7.5折！
+                    </h3>
+                    <p class="text-gray-600 mb-4 text-sm" data-i18n="news.shop_desc">
+                        物品折扣活动将于2025年11月3日在CNPC_Shop举办，本次活动所有人都可参加，进入商店后还有抽奖券抢夺活动，考验您的手速！
+                 </p>
+                    <div class="text-gray-500 text-sm">
+                        <i class="fa fa-clock-o mr-1"></i> <span data-i18n="news.published">发布于</span> 2025-10-4
+                    </div>
+                </div>
+                
+                <!-- 动态3 -->
+                <div class="border border-gray-200 rounded-xl p-6 hover:shadow-lg transition-custom">
+                    <div class="text-secondary font-bold mb-2">
+                        <i class="fa fa-trophy mr-2"></i> <span data-i18n="news.honor">组织荣誉</span>
+                    </div>
+                    <h3 class="text-lg font-bold mb-3" data-i18n="news.award">
+                        CNPC荣获"年度优秀社会组织"称号
+                    </h3>
+                    <p class="text-gray-600 mb-4 text-sm" data-i18n="news.award_desc">
+                        在近日举办的社会组织评选中，CNPC凭借在服务器内的突出贡献和影响力，荣获"年度优秀社会组织"称号。
+                    </p>
+                    <div class="text-gray-500 text-sm">
+                        <i class="fa fa-clock-o mr-1"></i> <span data-i18n="news.published">发布于</span> 2025-10-4
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 联系我们 -->
+    <section id="contact" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.8rem,3vw,2.5rem)] font-bold mb-4" data-i18n="contact.title">联系我们</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto" data-i18n="contact.desc">
+                    如有任何疑问或建议，欢迎通过以下方式与我们联系
+                </p>
+                <div class="w-20 h-1 bg-primary mx-auto mt-4"></div>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-12">
+                <div>
+                    <form class="bg-white p-8 rounded-xl shadow-md">
+                        <h3 class="text-xl font-bold mb-6" data-i18n="contact.send_msg">发送消息（不要在此网站发送，请手动发送！）</h3>
+                        
+                        <div class="mb-4">
+                            <label for="name" class="block text-gray-700 mb-2" data-i18n="contact.name">姓名</label>
+                            <input type="text" id="name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入您的姓名" data-i18n-placeholder="contact.name_placeholder">
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="email" class="block text-gray-700 mb-2" data-i18n="contact.email">邮箱</label>
+                            <input type="email" id="email" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入您的邮箱" data-i18n-placeholder="contact.email_placeholder">
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="subject" class="block text-gray-700 mb-2" data-i18n="contact.subject">主题</label>
+                            <input type="text" id="subject" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入消息主题" data-i18n-placeholder="contact.subject_placeholder">
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label for="message" class="block text-gray-700 mb-2" data-i18n="contact.message">消息内容</label>
+                            <textarea id="message" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入您的消息内容" data-i18n-placeholder="contact.message_placeholder"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="w-full bg-primary text-white py-3 rounded-lg font-medium hover:bg-primary/90 transition-custom" data-i18n="contact.send_btn">
+                            发送消息
+                        </button>
+                    </form>
+                </div>
+                
+                <div>
+                    <div class="bg-white p-8 rounded-xl shadow-md h-full">
+                        <h3 class="text-xl font-bold mb-6" data-i18n="contact.contact_info">联系方式</h3>
+                        
+                        <div class="space-y-6">
+                            <div class="flex items-start">
+                                <div class="bg-primary/10 p-3 rounded-full mr-4">
+                                    <i class="fa fa-map-marker text-primary"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold mb-1" data-i18n="contact.address">地址</h4>
+                                    <p class="text-gray-600" data-i18n="contact.address_details">
+                                        中国上海宝山区
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="bg-primary/10 p-3 rounded-full mr-4">
+                                    <i class="fa fa-phone text-primary"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold mb-1" data-i18n="contact.phone">电话</h4>
+                                    <p class="text-gray-600">
+                                        +86 18676660968
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="bg-primary/10 p-3 rounded-full mr-4">
+                                    <i class="fa fa-envelope text-primary"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold mb-1" data-i18n="contact.email">邮箱</h4>
+                                    <p class="text-gray-600" data-i18n="contact.email_details">
+                                        andyjiang1341@gmail.com（CNPC组织者） 或 stevenzhang258@gmail.com（CNPC管理员）
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="bg-primary/10 p-3 rounded-full mr-4">
+                                    <i class="fa fa-clock-o text-primary"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold mb-1" data-i18n="contact.work_hours">工作时间</h4>
+                                    <p class="text-gray-600" data-i18n="contact.work_hours_details">
+                                        周一至周五: 休息
+                                        周六至周日: 全天
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-10">
+                            <h4 class="font-bold mb-4" data-i18n="contact.follow_us">关注我们</h4>
+                            <div class="flex space-x-4">
+                                <a href="#" class="bg-primary/10 hover:bg-primary/20 text-primary w-10 h-10 rounded-full flex items-center justify-center transition-custom" data-i18n="contact.wechat">
+                                    <i class="fa fa-weixin"></i>
+                                </a>
+                                <a href="#" class="bg-primary/10 hover:bg-primary/20 text-primary w-10 h-10 rounded-full flex items-center justify-center transition-custom" data-i18n="contact.weibo">
+                                    <i class="fa fa-weibo"></i>
+                                </a>
+                                <a href="#" class="bg-primary/10 hover:bg-primary/20 text-primary w-10 h-10 rounded-full flex items-center justify-center transition-custom" data-i18n="contact.linkedin">
+                                    <i class="fa fa-linkedin"></i>
+                                </a>
+                                <a href="#" class="bg-primary/10 hover:bg-primary/20 text-primary w-10 h-10 rounded-full flex items-center justify-center transition-custom" data-i18n="contact.youtube">
+                                    <i class="fa fa-youtube-play"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-6">
+                        <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center">
+                            <span class="text-primary font-bold text-xl">C</span>
+                        </div>
+                        <h3 class="text-xl font-bold" data-i18n="footer.org">CNPC组织</h3>
+                    </div>
+                    <p class="text-gray-400 mb-6" data-i18n="footer.desc">
+                        连接梦想，共创未来，为成员提供成长与展示的组织。
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition-custom" data-i18n="contact.wechat">
+                            <i class="fa fa-weixin text-lg"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-custom" data-i18n="contact.weibo">
+                            <i class="fa fa-weibo text-lg"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-custom" data-i18n="contact.linkedin">
+                            <i class="fa fa-linkedin text-lg"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-custom" data-i18n="contact.youtube">
+                            <i class="fa fa-youtube-play text-lg"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-bold mb-6" data-i18n="footer.quick_links">快速链接</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#about" class="text-gray-400 hover:text-white transition-custom" data-i18n="nav.about">关于我们</a></li>
+                        <li><a href="#activities" class="text-gray-400 hover:text-white transition-custom" data-i18n="nav.activities">活动展示</a></li>
+                        <li><a href="#news" class="text-gray-400 hover:text-white transition-custom" data-i18n="nav.news">最新动态</a></li>
+                        <li><a href="#contact" class="text-gray-400 hover:text-white transition-custom" data-i18n="nav.contact">联系我们</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-bold mb-6" data-i18n="footer.resources">相关资源</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-custom" data-i18n="footer.coming_soon">功能未开放，敬请期待</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-bold mb-6" data-i18n="footer.subscribe">订阅通讯</h4>
+                    <p class="text-gray-400 mb-4" data-i18n="footer.subscribe_desc">
+                        订阅我们的网站，以及时获取最新活动和资讯。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 返回顶部按钮 -->
+    <button id="backToTop" class="fixed bottom-6 right-6 bg-primary text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg opacity-0 invisible transition-custom z-50">
+        <i class="fa fa-arrow-up"></i>
+    </button>
+
+    <!-- 桌面端收藏按钮 -->
+    <button id="addFavoriteDesktop" class="fixed top-20 right-6 bg-white text-primary w-12 h-12 rounded-full flex items-center justify-center shadow-lg transition-custom z-40 hidden md:flex" title="收藏本站">
+        <i class="fa fa-star-o"></i>
+    </button>
+
+    <!-- JavaScript -->
+    <script>
+        // 语言包定义
+        const translations = {
+            en: {
+                org_name: "CNPC",
+                nav: {
+                    about: "About Us",
+                    activities: "Activities",
+                    news: "News",
+                    contact: "Contact",
+                    join: "Join Us"
+                },
+                hero: {
+                    subtitle: "Join arch.mc server and visit CNPC headquarters.",
+                    desc: "We organize various meaningful activities to provide emotional value and joy to players.",
+                    activities_btn: "View Activities",
+                    learn_more: "Learn More"
+                },
+                about: {
+                    title: "About CNPC",
+                    purpose: "Mission",
+                    purpose_desc: "CNPC is an organization on archMC. We create joy for players by organizing various activities.",
+                    goal: "Goal",
+                    goal_desc: "We aim to be a leader in the field of redstone music, promoting the development of redstone music on the server through continuous efforts and innovation, and making positive contributions to the server.",
+                    community: "Member Community",
+                    community_desc: "Bringing together elites from all walks of life to build a mutually beneficial community",
+                    cooperation: "Cooperation & Exchange",
+                    cooperation_desc: "Promoting multi-party cooperation and building bridges for communication",
+                    innovation: "Innovation & Development",
+                    innovation_desc: "Encouraging innovative thinking and promoting sustainable development of the industry",
+                    contribution: "Server Contribution",
+                    contribution_desc: "Actively organizing activities to create a good competitive atmosphere"
+                },
+                activities: {
+                    title: "Activity Showcase",
+                    desc: "We regularly organize various online activities to provide a platform for members to showcase their talents.",
+                    offline: "Offline Activities (Not yet available)",
+                    online: "Online Activities",
+                    charity: "Charity Activities",
+                    not_available: "None",
+                    permanent: "Permanent",
+                    coming_soon: "Coming Soon",
+                    lottery: "Lottery Machine Activity",
+                    lottery_desc: "Buy lottery tickets for rich prizes 🎁 Location: Behind CNPC headquarters.",
+                    sponsor: "Sponsor CNPC",
+                    sponsor_desc: "If you think CNPC is good, please sponsor us 🙏",
+                    more: "More activities coming soon."
+                },
+                news: {
+                    title: "Latest News",
+                    desc: "Learn about the latest news, announcements and event previews of CNPC",
+                    announcement: "Organization Announcement",
+                    upcoming: "Event Preview",
+                    honor: "Organization Honor",
+                    recruitment: "2025-2026 Membership Recruitment Officially Launched",
+                    recruitment_desc: "We are pleased to announce that the CNPC 2025-2026 membership recruitment has officially started, and new members can enjoy more exclusive benefits.",
+                    shop_opening: "CNPC_Shop will open soon, with 25% off all items except rare items on opening day!",
+                    shop_desc: "The discount event will be held at CNPC_Shop on November 3, 2025. Everyone can participate. There will also be a lottery ticket grabbing event in the store to test your speed!",
+                    award: "CNPC won the title of 'Excellent Social Organization of the Year'",
+                    award_desc: "In the recently held social organization selection, CNPC won the title of 'Excellent Social Organization of the Year' for its outstanding contributions and influence on the server.",
+                    published: "Published on"
+                },
+                contact: {
+                    title: "Contact Us",
+                    desc: "If you have any questions or suggestions, please contact us through the following methods",
+                    send_msg: "Send Message",
+                    name: "Name",
+                    name_placeholder: "Please enter your name",
+                    email: "Email",
+                    email_placeholder: "Please enter your email",
+                    subject: "Subject",
+                    subject_placeholder: "Please enter the subject of your message",
+                    message: "Message Content",
+                    message_placeholder: "Please enter your message content",
+                    send_btn: "Send Message",
+                    contact_info: "Contact Information",
+                    address: "Address",
+                    address_details: "Baoshan District, Shanghai, China",
+                    phone: "Phone",
+                    email_details: "andyjiang1341@gmail.com (CNPC Organizer) or stevenzhang258@gmail.com (CNPC Administrator)",
+                    work_hours: "Working Hours",
+                    work_hours_details: "Monday to Friday: Closed Saturday to Sunday: All day",
+                    follow_us: "Follow Us",
+                    wechat: "WeChat",
+                    weibo: "Weibo",
+                    linkedin: "LinkedIn",
+                    youtube: "YouTube"
+                },
+                footer: {
+                    org: "CNPC Organization",
+                    desc: "Connecting dreams, creating the future together, an organization providing growth and display opportunities for members.",
+                    quick_links: "Quick Links",
+                    resources: "Related Resources",
+                    coming_soon: "Function not available yet, coming soon",
+                    subscribe: "Subscribe to Newsletter",
+                    subscribe_desc: "Subscribe to our website to get the latest activities and information in a timely manner."
+                },
+                favorite: "Add to Favorites"
+            }
+        };
+
+        // 移动端菜单切换
+        const menuBtn = document.getElementById('menuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        
+        menuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            if (mobileMenu.classList.contains('hidden')) {
+                menuBtn.innerHTML = '<i class="fa fa-bars"></i>';
+            } else {
+                menuBtn.innerHTML = '<i class="fa fa-times"></i>';
+            }
+        });
+        
+        // 导航栏滚动效果
+        const navbar = document.getElementById('navbar');
+        const addFavoriteDesktop = document.getElementById('addFavoriteDesktop');
+        
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('py-2', 'shadow-lg');
+                navbar.classList.remove('py-3', 'shadow-md');
+                addFavoriteDesktop.classList.remove('opacity-0', 'invisible');
+                addFavoriteDesktop.classList.add('opacity-100', 'visible');
+            } else {
+                navbar.classList.add('py-3', 'shadow-md');
+                navbar.classList.remove('py-2', 'shadow-lg');
+                addFavoriteDesktop.classList.add('opacity-0', 'invisible');
+                addFavoriteDesktop.classList.remove('opacity-100', 'visible');
+            }
+        });
+        
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                    
+                    // 关闭移动端菜单
+                    if (!mobileMenu.classList.contains('hidden')) {
+                        mobileMenu.classList.add('hidden');
+                        menuBtn.innerHTML = '<i class="fa fa-bars"></i>';
+                    }
+                }
+            });
+        });
+        
+        // 返回顶部按钮
+        const backToTopBtn = document.getElementById('backToTop');
+        
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                backToTopBtn.classList.remove('opacity-0', 'invisible');
+                backToTopBtn.classList.add('opacity-100', 'visible');
+            } else {
+                backToTopBtn.classList.add('opacity-0', 'invisible');
+                backToTopBtn.classList.remove('opacity-100', 'visible');
+            }
+        });
+        
+        backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // 添加到Chrome收藏夹功能
+        function addToFavorites() {
+            try {
+                // Chrome浏览器收藏功能
+                if (window.chrome) {
+                    // 检查是否已收藏
+                    if (window.sidebar && window.sidebar.addPanel) {
+                        window.sidebar.addPanel(document.title, window.location.href, "");
+                    } else if (window.external && ('AddFavorite' in window.external)) {
+                        window.external.AddFavorite(location.href, document.title);
+                    } else if (window.opera && window.print) {
+                        return true;
+                    } else {
+                        alert('请按 Ctrl + D 键将本页面添加到收藏夹');
+                    }
+                } else {
+                    alert('请按 Ctrl + D 键将本页面添加到收藏夹');
+                }
+            } catch (e) {
+                alert('收藏失败，请手动添加到收藏夹');
+            }
+        }
+
+        // 绑定收藏按钮事件
+        document.getElementById('addFavorite').addEventListener('click', addToFavorites);
+        document.getElementById('addFavoriteMobile').addEventListener('click', addToFavorites);
+        document.getElementById('addFavoriteDesktop').addEventListener('click', addToFavorites);
+
+        // 语言切换功能
+        function toggleLanguage() {
+            const isEnglish = document.documentElement.lang === 'en';
+            
+            // 切换HTML语言属性
+            document.documentElement.lang = isEnglish ? 'zh-CN' : 'en';
+            
+            // 切换语言显示
+            if (!isEnglish) {
+                // 切换到英文
+                document.querySelectorAll('[data-i18n]').forEach(element => {
+                    const keys = element.getAttribute('data-i18n').split('.');
+                    let value = translations.en;
+                    
+                    for (const key of keys) {
+                        if (value[key] !== undefined) {
+                            value = value[key];
+                        } else {
+                            value = null;
+                            break;
+                        }
+                    }
+                    
+                    if (value) {
+                        element.textContent = value;
+                    }
+                });
+                
+                // 处理占位符
+                document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
+                    const keys = element.getAttribute('data-i18n-placeholder').split('.');
+                    let value = translations.en;
+                    
+                    for (const key of keys) {
+                        if (value[key] !== undefined) {
+                            value = value[key];
+                        } else {
+                            value = null;
+                            break;
+                        }
+                    }
+                    
+                    if (value) {
+                        element.placeholder = value;
+                    }
+                });
+            } else {
+                // 切换回中文 - 重置为原始文本
+                location.reload(); // 简单处理：刷新页面回到默认中文
+            }
+            
+            // 切换语言按钮显示
+            document.querySelectorAll('.zh').forEach(el => el.classList.toggle('hidden', !isEnglish));
+            document.querySelectorAll('.en').forEach(el => el.classList.toggle('hidden', isEnglish));
+        }
+
+        // 绑定语言切换按钮事件
+        document.getElementById('langToggle').addEventListener('click', toggleLanguage);
+        document.getElementById('langToggleMobile').addEventListener('click', toggleLanguage);
+    </script>
+</body>
+</html>
